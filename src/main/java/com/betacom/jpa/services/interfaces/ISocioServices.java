@@ -4,12 +4,13 @@ import java.util.List;
 
 import com.betacom.jpa.dto.inputs.SocioRequest;
 import com.betacom.jpa.dto.outputs.SocioDTO;
+import com.betacom.jpa.exception.AcademyException;
 
 public interface ISocioServices {
 	
-	Integer create(SocioRequest req) throws Exception;
-	void update(SocioRequest req) throws Exception;
-	void delete(Integer id) throws Exception;
-	List<SocioDTO> findAll() throws Exception;
+	Integer create(SocioRequest req) throws AcademyException;
+	void update(SocioRequest req) throws AcademyException;
+	void delete(Integer id) throws AcademyException;
+	List<SocioDTO> findAll() throws AcademyException;
 	
 }

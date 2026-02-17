@@ -5,6 +5,7 @@ import java.util.stream.Collector;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.betacom.jpa.dto.inputs.SocioRequest;
 import com.betacom.jpa.dto.outputs.SocioDTO;
@@ -25,9 +26,10 @@ public class SocioImplementation implements ISocioServices{
 	public SocioImplementation(ISocioRepository socioRepository) {
 		this.socioRepository = socioRepository;
 	}
-
+	
+	@Transactional (rollbackFor = AcademyException.class)
 	@Override
-	public Integer create(SocioRequest req) throws Exception {
+	public Integer create(SocioRequest req) throws AcademyException {
 		log.debug("create {}",req);
 		if(req.getCodiceFiscale() == null) 
 			throw new AcademyException("Codice Fiscale non caricato");
@@ -37,6 +39,10 @@ public class SocioImplementation implements ISocioServices{
 			throw new AcademyException("Nome non caricato");
 		if(req.getEmail() == null) 
 			throw new AcademyException("Email non caricata");
+		
+		Optional<Socio> s = socioRepository.findBycodiceFiscale(req.getCodiceFiscale());
+		if(s.isPresent())
+			throw new AcademyException("Codice Fiscale: " + req.getCodiceFiscale() + "  trovato");
 		
 		Socio soc = new Socio();
 		soc.setNome(req.getNome());
@@ -50,7 +56,7 @@ public class SocioImplementation implements ISocioServices{
 	}
 
 	@Override
-	public List<SocioDTO> findAll() throws Exception {
+	public List<SocioDTO> findAll() throws AcademyException {
 		log.debug("findAll {}");
 		List<Socio> lS = socioRepository.findAll();
 		return lS.stream()
@@ -58,8 +64,9 @@ public class SocioImplementation implements ISocioServices{
 				.toList();
 	}
 
+	@Transactional (rollbackFor = AcademyException.class)
 	@Override
-	public void update(SocioRequest req) throws Exception {
+	public void update(SocioRequest req) throws AcademyException {
 		log.debug("update {}",req);
 		Optional<Socio> soc = socioRepository.findById(req.getId());
 		if(soc.isEmpty()) 
@@ -77,8 +84,9 @@ public class SocioImplementation implements ISocioServices{
 		socioRepository.save(s);
 	}
 
+	@Transactional (rollbackFor = AcademyException.class)
 	@Override
-	public void delete(Integer id) throws Exception {
+	public void delete(Integer id) throws AcademyException {
 		log.debug("delete {}",id);
 		Optional<Socio> soc = socioRepository.findById(id);
 		if(soc.isEmpty()) 
