@@ -59,9 +59,16 @@ public class SocioImplementation implements ISocioServices{
 	public List<SocioDTO> findAll() throws AcademyException {
 		log.debug("findAll {}");
 		List<Socio> lS = socioRepository.findAll();
+		//lombok builder
 		return lS.stream()
-				.map( s -> new SocioDTO(s.getId(), s.getCognome(), s.getNome(), s.getCodiceFiscale(), s.getCodiceFiscale()))
-				.toList();
+				.map( s -> SocioDTO.builder()
+						.id(s.getId())
+						.cognome(s.getCognome())
+						.codiceFiscale(s.getCodiceFiscale())
+						.email(s.getEmail())
+						.nome(s.getNome())
+						.build()
+					).toList();
 	}
 
 	@Transactional (rollbackFor = AcademyException.class)

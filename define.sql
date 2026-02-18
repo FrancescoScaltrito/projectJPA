@@ -1,4 +1,12 @@
 
+    create table certificato_medico (
+        data_certificato date,
+        id integer not null auto_increment,
+        socio_id integer,
+        tipo_certificato bit,
+        primary key (id)
+    ) engine=InnoDB;
+
     create table socio_palestra (
         id integer not null auto_increment,
         codice_fiscale varchar(16) not null,
@@ -8,5 +16,13 @@
         primary key (id)
     ) engine=InnoDB;
 
+    alter table certificato_medico 
+       add constraint UKfh7x211m11apxus0ygp7io1of unique (socio_id);
+
     alter table socio_palestra 
        add constraint UKkomp5csel946vm6jyxq537rae unique (codice_fiscale);
+
+    alter table certificato_medico 
+       add constraint FK4qvmdsjo3bhbkpvla58ue89un 
+       foreign key (socio_id) 
+       references socio_palestra (id);
